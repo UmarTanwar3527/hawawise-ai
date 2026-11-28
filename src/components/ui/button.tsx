@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "inverse";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "inverse" | "outlineInverse";
 type ButtonSize = "sm" | "md" | "lg";
 
 type StyleOptions = {
@@ -18,6 +18,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-line-strong bg-surface text-ink shadow-sm hover:border-ink-subtle/40 hover:bg-canvas",
   ghost: "text-ink-muted hover:bg-ink/5 hover:text-ink",
   inverse: "bg-white text-navy shadow-sm hover:bg-white/90",
+  /** Secondary action on dark surfaces. */
+  outlineInverse: "border border-white/25 text-white hover:border-white/40 hover:bg-white/10",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

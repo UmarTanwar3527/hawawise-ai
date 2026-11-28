@@ -4,18 +4,16 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { Markdown } from "@/components/ui/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCoordinates, siteConfig } from "@/config/site";
-import { AqiScaleLegend } from "@/features/air-quality/components/aqi-scale-legend";
-import { ProvenanceBadge } from "@/features/air-quality/components/provenance-badge";
-import { CPCB_AQI_CATEGORIES } from "@/features/air-quality/cpcb-aqi-scale";
-import { withCurrentFreshness } from "@/features/air-quality/services/area-air-quality";
-import { getAreaAirQualityCached } from "@/features/air-quality/services/dashboard-data";
+import { siteConfig } from "@/config/site";
+import { getLatestDailyBrief } from "@/features/air-quality/services/dashboard-data";
+import { AtmosphereExplorer } from "@/features/atmosphere/components/atmosphere-explorer";
+import { buildAtmosphereModel } from "@/features/atmosphere/model";
+import { getLatestCpcbReading } from "@/features/atmosphere/services/atmosphere-data";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { cn } from "@/lib/utils/cn";
-import { formatAge, formatTimeIst } from "@/lib/utils/format";
+import { formatDateTimeIst } from "@/lib/utils/format";
 
 const principles: { step: string; title: string; body: string }[] = [
   {
@@ -121,171 +119,156 @@ const dataSources: { name: string; role: string }[] = [
 ];
 
 export default function LandingPage() {
-  const { centre } = siteConfig.pilotCity;
-
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
+      {/* Hero: the live reading, made visible */}
+      <section className="relative isolate overflow-hidden">
+        {/* Static backdrop: shown while the scene loads and kept if WebGL is unavailable. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.10),transparent_65%)]"
+          className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_80%_60%_at_70%_100%,rgb(37_99_235/0.16),transparent_70%),radial-gradient(ellipse_60%_50%_at_20%_0%,rgb(148_163_184/0.08),transparent_70%)]"
         />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-28">
-          <div>
-            <Badge tone="info" dot>
-              Pilot · {siteConfig.pilotCity.name}, {siteConfig.pilotCity.state}
-            </Badge>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
-              Air-quality intelligence you can trace to its source.
+        {/* Legibility scrim behind the headline. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-[5] bg-linear-to-b from-night/70 via-transparent to-night/80 lg:bg-linear-to-r lg:from-night/85 lg:via-night/30 lg:to-transparent"
+        />
+        <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl content-center items-end gap-10 px-4 pt-14 pb-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-16">
+          <div className="lg:self-center">
+            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-slate-400 uppercase">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-white/70" />
+              {siteConfig.pilotCity.name} pilot · hourly station data
+            </p>
+            <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl">
+              The air is invisible.
+              <span className="block text-slate-400">Its impact isn&apos;t.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-ink-muted sm:text-lg">
-              {siteConfig.name} turns verified environmental data into clear,
-              everyday guidance for {siteConfig.pilotCity.name}, with every value
-              labelled by provider, AQI standard and time.
+            <p className="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+              {siteConfig.name} turns {siteConfig.pilotCity.name}&apos;s monitoring-station data into air you can
+              see and guidance you can act on, with every value labelled by provider, AQI standard and time.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/dashboard" size="lg">
                 Open dashboard
                 <Icon name="arrowRight" size={18} />
               </ButtonLink>
-              <ButtonLink href="/demo" size="lg" variant="secondary">
+              <ButtonLink href="/demo" size="lg" variant="outlineInverse">
                 <Icon name="sparkle" size={18} />
                 Take the guided demo
               </ButtonLink>
             </div>
           </div>
 
-          <Card className="shadow-raised">
-            <div className="flex items-start justify-between gap-4 border-b border-line p-5">
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  {siteConfig.pilotCity.name} city centre
-                </p>
-                <p className="mt-1 font-mono text-xs text-ink-subtle">
-                  {formatCoordinates(centre.latitude, centre.longitude)}
-                </p>
-              </div>
-              <ProvenanceBadge kind="measured" />
-            </div>
-            <div className="flex flex-col gap-5 p-5">
-              <Suspense fallback={<Skeleton className="h-28 w-full rounded-xl" />}>
-                <LiveReading />
-              </Suspense>
-              <AqiScaleLegend />
-              <div className="flex flex-wrap gap-2">
-                <ProvenanceBadge kind="measured" />
-                <ProvenanceBadge kind="modelled" />
-                <ProvenanceBadge kind="forecast" />
-              </div>
-            </div>
-          </Card>
+          <Suspense fallback={<ReadingSkeleton />}>
+            <LiveAtmosphere />
+          </Suspense>
         </div>
       </section>
 
-      {/* Principles */}
-      <section id="principles" className="scroll-mt-20 border-y border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="text-sm font-semibold tracking-wider text-primary uppercase">
-            Our engineering principle
-          </h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {principles.map((principle) => (
-              <li key={principle.step}>
-                <span className="font-mono text-sm text-ink-subtle">{principle.step}</span>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">
-                  {principle.title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-ink-muted">{principle.body}</p>
+      {/* Five questions */}
+      <section id="modules" className="scroll-mt-20 border-t border-white/10">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <div>
+            <p className="text-xs font-medium tracking-[0.18em] text-slate-400 uppercase">From seeing to acting</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white">Five questions, answered with evidence</h2>
+            <p className="mt-3 text-base leading-7 text-slate-300">
+              Seven modules on one verified data layer. AI retrieves, explains and classifies; code calculates.
+            </p>
+            <ButtonLink href="/demo" variant="outlineInverse" className="mt-6">
+              See it end to end in 3 minutes
+              <Icon name="arrowRight" size={16} />
+            </ButtonLink>
+          </div>
+          <ol className="divide-y divide-white/10 border-y border-white/10">
+            {questions.map((item, index) => (
+              <li key={item.question}>
+                <Link
+                  href={item.href}
+                  className="group grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg py-5 transition-colors hover:bg-white/[0.03] sm:grid-cols-[auto_1fr_auto] sm:items-start sm:px-2"
+                >
+                  <span className="pt-1 font-mono text-xs text-slate-400">0{index + 1}</span>
+                  <span>
+                    <span className="block text-lg font-medium text-white">{item.question}</span>
+                    <span className="mt-1 block text-sm leading-6 text-slate-400">{item.answer}</span>
+                  </span>
+                  <span className="col-start-2 inline-flex items-center gap-1.5 text-sm font-medium text-blue-300 sm:col-start-3 sm:pt-1.5">
+                    <Icon name={item.icon} size={16} />
+                    {item.module}
+                    <Icon name="arrowRight" size={14} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* Five questions */}
-      <section id="modules" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-ink">Five questions, answered with evidence</h2>
-            <p className="mt-3 text-base leading-7 text-ink-muted">
-              Seven modules on one verified data layer. AI retrieves, explains and classifies; code calculates.
+      {/* AI daily brief */}
+      <section aria-labelledby="brief-heading" className="border-t border-white/10 bg-night-raised">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <div>
+            <p className="text-xs font-medium tracking-[0.18em] text-slate-400 uppercase">AI daily brief</p>
+            <h2 id="brief-heading" className="mt-3 text-3xl font-semibold tracking-tight text-white">
+              Today, in words
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-400">
+              Generated on a schedule from stored station data, never on page load. Every figure it states is
+              checked against that data before it is published.
             </p>
           </div>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {questions.map((item) => (
-              <li key={item.question}>
-                <Link
-                  href={item.href}
-                  className="group flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-primary/40 hover:shadow-raised"
-                >
-                  <span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary">
-                    <Icon name={item.icon} />
-                  </span>
-                  <span>
-                    <span className="block font-semibold text-ink">{item.question}</span>
-                    <span className="mt-1 block text-sm leading-6 text-ink-muted">{item.answer}</span>
-                  </span>
-                  <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
-                    {item.module}
-                    <Icon name="arrowRight" size={16} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+          <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl bg-white/5" />}>
+            <BriefTeaser />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* Principles */}
+      <section id="principles" className="scroll-mt-20 border-t border-white/10">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="text-xs font-medium tracking-[0.18em] text-slate-400 uppercase">Our engineering principle</h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {principles.map((principle) => (
+              <li key={principle.step} className="border-l border-white/15 pl-5">
+                <span className="font-mono text-sm text-slate-400">{principle.step}</span>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-white">{principle.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{principle.body}</p>
               </li>
             ))}
-            <li>
-              <Link
-                href="/demo"
-                className="group flex h-full flex-col justify-between gap-4 rounded-card bg-navy p-5 text-white shadow-card transition hover:shadow-raised"
-              >
-                <span>
-                  <span className="block font-semibold">See it end to end</span>
-                  <span className="mt-1 block text-sm leading-6 text-slate-300">
-                    A 3-minute guided tour on live Jaipur data, with readiness checks.
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-blue-300">
-                  Guided demo
-                  <Icon name="arrowRight" size={16} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            </li>
-          </ul>
+          </ol>
         </div>
       </section>
 
       {/* Data integrity */}
-      <section id="data-integrity" className="scroll-mt-20 bg-navy text-white">
+      <section id="data-integrity" className="scroll-mt-20 border-t border-white/10 bg-night-raised">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <h2 className="text-3xl font-semibold tracking-tight text-white">
               Built to be trusted, not just to look good
             </h2>
             <p className="mt-3 max-w-lg text-base leading-7 text-slate-300">
-              If environmental data is unreliable, even the best AI produces
-              unreliable advice. These rules apply to every screen and every
-              answer.
+              If environmental data is unreliable, even the best AI produces unreliable advice. These rules apply
+              to every screen, every answer and the scene above.
             </p>
             <ul className="mt-10 grid gap-6 sm:grid-cols-2">
               {integrityRules.map((rule) => (
                 <li key={rule.title}>
                   <Icon name={rule.icon} className="text-blue-300" />
-                  <h3 className="mt-3 font-semibold">{rule.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-300">{rule.body}</p>
+                  <h3 className="mt-3 font-semibold text-white">{rule.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate-400">{rule.body}</p>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-card border border-white/10 bg-navy-soft p-6">
+          <div className="rounded-2xl border border-white/10 bg-night p-6">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-semibold">Data sources</h3>
+              <h3 className="font-semibold text-white">Data sources</h3>
               <Badge tone="inverse">Jaipur pilot</Badge>
             </div>
             <ul className="mt-6 flex flex-col divide-y divide-white/10">
               {dataSources.map((source) => (
                 <li key={source.name} className="py-4 first:pt-0 last:pb-0">
-                  <p className="font-medium">{source.name}</p>
-                  <p className="mt-1 text-sm leading-6 text-slate-300">{source.role}</p>
+                  <p className="font-medium text-white">{source.name}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-400">{source.role}</p>
                 </li>
               ))}
             </ul>
@@ -296,46 +279,92 @@ export default function LandingPage() {
   );
 }
 
-/** The latest measured city-centre reading, read from storage (never a provider call). */
-async function LiveReading() {
-  if (!isSupabaseConfigured()) return <LiveReadingUnavailable />;
-  let current;
-  try {
-    current = await getAreaAirQualityCached("jaipur-city-centre");
-  } catch {
-    return <LiveReadingUnavailable />;
-  }
-  await connection();
-  const measured = withCurrentFreshness(current, new Date()).measured;
-  const aqi = measured?.aqi;
-  const category = aqi?.category ? CPCB_AQI_CATEGORIES.find((c) => c.id === aqi.category) : null;
-  if (!measured || !aqi || !category) return <LiveReadingUnavailable />;
+function ReadingSkeleton() {
   return (
-    <Link href="/dashboard" className="block rounded-xl border border-line bg-canvas p-5 transition hover:border-primary/40">
-      <p className="text-xs font-medium text-ink-subtle">Latest station reading</p>
-      <p className="mt-1 flex flex-wrap items-baseline gap-2">
-        <span className="text-4xl font-semibold text-ink tabular-nums">
-          {aqi.value}
-          {aqi.isLowerBound ? "+" : ""}
-        </span>
-        <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", category.chipClass)}>{category.label}</span>
-        {measured.isStale ? <Badge tone="warning">Stale</Badge> : null}
-      </p>
-      <p className="mt-2 text-xs leading-5 text-ink-subtle">
-        India AQI (CPCB), calculated by Hawa AI · {measured.station.name.replace(/, Jaipur - RSPCB$/, "")} ·{" "}
-        {formatTimeIst(measured.observedAt)} ({formatAge(measured.ageMinutes)} ago)
-      </p>
-    </Link>
+    <div className="w-full lg:max-w-md lg:justify-self-end">
+      <Skeleton className="h-[26rem] w-full rounded-2xl bg-white/5" />
+    </div>
   );
 }
 
-function LiveReadingUnavailable() {
+/**
+ * The latest calculated CPCB AQI near the city centre, read from storage
+ * (never a provider call), shown as text and as the particle scene.
+ */
+async function LiveAtmosphere() {
+  if (!isSupabaseConfigured()) return <ReadingUnavailable />;
+  let source;
+  try {
+    source = await getLatestCpcbReading("jaipur-city-centre");
+  } catch {
+    return <ReadingUnavailable />;
+  }
+  await connection();
+  const model = buildAtmosphereModel(source, new Date());
+  if (!model) return <ReadingUnavailable />;
+  return <AtmosphereExplorer model={model} />;
+}
+
+function ReadingUnavailable() {
   return (
-    <div className="rounded-xl border border-dashed border-line-strong bg-canvas p-5 text-center">
-      <p className="text-sm font-medium text-ink">Live station data on the dashboard</p>
-      <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-ink-subtle">
-        The latest reading could not be loaded here. Nothing is shown rather than guessing.
+    <div className="w-full rounded-2xl border border-dashed border-white/20 bg-night/80 p-6 text-center lg:max-w-md lg:justify-self-end">
+      <p className="text-sm font-medium text-white">Live station data on the dashboard</p>
+      <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-slate-400">
+        The latest reading could not be loaded here. Nothing is shown rather than guessing, and the air scene
+        stays off without real data.
       </p>
+      <ButtonLink href="/dashboard" variant="outlineInverse" size="sm" className="mt-4">
+        Open the dashboard
+      </ButtonLink>
     </div>
+  );
+}
+
+const BRIEF_STALE_AFTER_HOURS = 6;
+
+/** Latest stored AI brief (scheduled, never generated on page load). */
+async function BriefTeaser() {
+  let brief = null;
+  if (isSupabaseConfigured()) {
+    try {
+      brief = await getLatestDailyBrief();
+    } catch {
+      brief = null;
+    }
+  }
+  await connection();
+  if (!brief) {
+    return (
+      <div className="rounded-xl border border-dashed border-white/20 p-6">
+        <p className="text-sm font-medium text-white">No AI brief is available yet</p>
+        <p className="mt-1 text-sm leading-6 text-slate-400">
+          A brief is generated only when enough fresh station data is available. Measured values are unaffected.
+        </p>
+      </div>
+    );
+  }
+  const stale = new Date().getTime() - Date.parse(brief.dataAsOf) > BRIEF_STALE_AFTER_HOURS * 3_600_000;
+  return (
+    <article className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="inverse">
+          <Icon name="sparkle" size={11} />
+          AI-generated
+        </Badge>
+        {stale ? <Badge tone="warning">Stale</Badge> : null}
+        <span className="text-xs text-slate-400">
+          Data as of {formatDateTimeIst(brief.dataAsOf)} · generated {formatDateTimeIst(brief.generatedAt)}
+        </span>
+      </div>
+      <p className="text-2xl leading-snug font-semibold tracking-tight text-white">{brief.content.headline}</p>
+      <Markdown text={brief.content.summary} className="text-base leading-7 text-slate-300 [&_strong]:text-white" />
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-300 underline-offset-4 hover:underline"
+      >
+        Full brief, evidence and sources on the dashboard
+        <Icon name="arrowRight" size={14} />
+      </Link>
+    </article>
   );
 }

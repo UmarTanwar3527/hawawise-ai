@@ -18,6 +18,9 @@ import { JaipurMap } from "@/features/air-quality/components/dashboard/jaipur-ma
 import { LocationSelector } from "@/features/air-quality/components/dashboard/location-selector";
 import { ModelledCard } from "@/features/air-quality/components/dashboard/modelled-card";
 import { NextSteps } from "@/features/air-quality/components/dashboard/next-steps";
+import { AtmosphereBand } from "@/features/atmosphere/components/atmosphere-band";
+import { buildAtmosphereModel, type CpcbReadingSource } from "@/features/atmosphere/model";
+import { getLatestCpcbReading } from "@/features/atmosphere/services/atmosphere-data";
 import { AdvisorSummaryCard } from "@/features/health-advisor/components/advisor-summary-card";
 import { buildAdvisory } from "@/features/health-advisor/rules";
 import { forecastHint, measurementFrom } from "@/features/health-advisor/services/advisor";
@@ -98,6 +101,14 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
     console.error("daily brief read failed", error instanceof Error ? error.name : "unknown");
   }
 
+  let atmosphereSource: CpcbReadingSource | null = null;
+  try {
+    atmosphereSource = await getLatestCpcbReading(slug);
+  } catch (error) {
+    // The visualisation is optional; the cards below render without it.
+    console.error("atmosphere reading failed", error instanceof Error ? error.name : "unknown");
+  }
+
   // Age and staleness are computed per request, not when the data was cached.
   await connection();
   const now = new Date();
@@ -106,6 +117,7 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
   const current = withCurrentFreshness(data.current, now);
   const forecast = withCurrentForecastFreshness(data.forecast, now);
   const measured = current.measured;
+  const atmosphere = buildAtmosphereModel(atmosphereSource, now);
   const advisory = buildAdvisory({
     profile: "unspecified",
     activity: "outdoor",
@@ -123,6 +135,8 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
             : "Jaipur city centre"}
         </p>
       </div>
+
+      <AtmosphereBand model={atmosphere} areaName={current.location.name} />
 
       {current.unavailable.length > 0 ? (
         <div role="note" className="flex gap-3 rounded-xl border border-line bg-surface p-4 text-sm text-ink-muted">
@@ -215,6 +229,7 @@ function DashboardSkeleton() {
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <span className="sr-only">Loading air-quality data…</span>
       <Skeleton className="h-16 w-full rounded-card" />
+      <Skeleton className="h-72 w-full rounded-card" />
       <div className="grid gap-6 lg:grid-cols-3">
         <Skeleton className="h-80 rounded-card lg:col-span-2" />
         <Skeleton className="h-80 rounded-card" />

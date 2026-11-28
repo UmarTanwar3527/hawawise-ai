@@ -31,7 +31,7 @@ test.describe("Guided demo and polish", () => {
 
   test("landing shows a live, labelled reading or an honest fallback", async ({ page }) => {
     await page.goto("/");
-    const live = page.getByText("Latest station reading");
+    const live = page.getByText("Latest calculated AQI");
     const fallback = page.getByText("The latest reading could not be loaded here.");
     await expect(live.or(fallback)).toBeVisible();
     if (await live.isVisible()) await expect(page.getByText(/calculated by Hawa AI/).first()).toBeVisible();

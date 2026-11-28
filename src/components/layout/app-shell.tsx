@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:pl-64">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-8 bg-navy px-3 py-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-8 border-r border-white/10 bg-navy px-3 py-5 lg:flex">
         <div className="px-2">
           <Logo tone="light" />
         </div>
@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           // A click on the dialog element itself is a click on the backdrop.
           if (event.target === event.currentTarget) closeDrawer();
         }}
-        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-navy p-0 text-white backdrop:bg-navy/60 backdrop:backdrop-blur-sm lg:hidden"
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-white/10 bg-navy p-0 text-white backdrop:bg-navy/60 backdrop:backdrop-blur-sm lg:hidden"
       >
         <div className="flex h-full flex-col gap-8 px-3 py-5">
           <div className="flex items-center justify-between px-2">

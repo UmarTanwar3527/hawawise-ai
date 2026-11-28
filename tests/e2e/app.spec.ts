@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const routes = [
-  { path: "/", heading: "Air-quality intelligence you can trace to its source." },
+  { path: "/", heading: "The air is invisible. Its impact isn't." },
   { path: "/dashboard", heading: "Air dashboard" },
   { path: "/map", heading: "Pollution map" },
   { path: "/guardian", heading: "Air Guardian" },

@@ -27,6 +27,11 @@
   --color-primary-strong: #1e40af;
   --color-primary-soft: #eef3ff;
 
+  /* Atmosphere (landing): the dark stage the particle scene renders on.
+     Copy on these uses white / slate-300 (≥ 10:1) or slate-400 (≥ 7:1). */
+  --color-night: #050a14;
+  --color-night-raised: #0b1426;
+
   /* Status */
   --color-healthy: #16a34a;
   --color-moderate: #eab308;
@@ -82,6 +87,85 @@
   }
 }
 
+/*
+ * Night theme (set on <html data-theme="night">): the product's default.
+ * Components use semantic tokens, so the theme is a token override rather
+ * than per-component styles. Contrast on --color-surface (#0c1427):
+ * ink 15.6:1, ink-muted 10.1:1, ink-subtle 7.2:1, line-control 3.9:1.
+ * Delete the attribute to return to the light palette above.
+ */
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --color-canvas: #060b16;
+  --color-surface: #0c1427;
+  --color-line: #1b2640;
+  --color-line-strong: #2b3955;
+  --color-line-control: #66758f;
+
+  --color-ink: #e8edf5;
+  --color-ink-muted: #b6c1d3;
+  --color-ink-subtle: #94a3b8;
+
+  /* Sidebar sits darker than the page; navy-soft is its raised surface. */
+  --color-navy: #03070f;
+  --color-navy-soft: #0e1830;
+  /* --color-primary stays #2563eb: white button text keeps 5.2:1. */
+  --color-primary-soft: #11234a;
+  --color-primary-strong: #bfdbfe;
+
+  --color-grid: #1b2640;
+  --color-series-1: #5b9be6;
+  --color-series-2: #f07a4a;
+
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02), 0 10px 30px -18px rgb(0 0 0 / 0.8);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.04), 0 24px 48px -20px rgb(0 0 0 / 0.9);
+
+  /*
+   * Status chips, badges and notes use light palette steps (bg-*-50/100,
+   * border-*-200, text-*-700/800/900). On night surfaces those become dark
+   * tints with light text of the same hue (≥ 9.7:1 on surface). AQI swatches
+   * (bg-healthy, bg-lime-500, bg-moderate, bg-poor, bg-severe, bg-red-900)
+   * use other steps and keep the official CPCB colours.
+   */
+  --color-green-50: rgb(34 197 94 / 0.12);
+  --color-green-100: rgb(34 197 94 / 0.16);
+  --color-green-200: rgb(34 197 94 / 0.35);
+  --color-green-700: #86efac;
+  --color-green-800: #86efac;
+  --color-green-900: #bbf7d0;
+  --color-lime-100: rgb(132 204 22 / 0.16);
+  --color-lime-200: rgb(132 204 22 / 0.35);
+  --color-lime-800: #bef264;
+  --color-yellow-50: rgb(234 179 8 / 0.12);
+  --color-yellow-100: rgb(234 179 8 / 0.16);
+  --color-yellow-200: rgb(234 179 8 / 0.35);
+  --color-yellow-800: #fde047;
+  --color-yellow-900: #fef08a;
+  --color-orange-100: rgb(249 115 22 / 0.16);
+  --color-orange-200: rgb(249 115 22 / 0.4);
+  --color-orange-800: #fdba74;
+  --color-red-50: rgb(239 68 68 / 0.12);
+  --color-red-100: rgb(239 68 68 / 0.16);
+  --color-red-200: rgb(239 68 68 / 0.4);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fca5a5;
+  --color-blue-200: rgb(59 130 246 / 0.35);
+}
+
+/* Primary as text (links, icons) needs a lighter blue on dark surfaces;
+   as a background it keeps the token value above. */
+[data-theme="night"] .text-primary {
+  color: #93c5fd;
+}
+/* OpenStreetMap tiles, dimmed and inverted to sit in the night palette. */
+[data-theme="night"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+[data-theme="night"] .leaflet-container {
+  background: var(--color-canvas);
+}
+
 /* Leaflet station markers (rendered as HTML strings by Leaflet, not React). */
 .hawa-station-marker {
   display: flex;
@@ -101,7 +185,7 @@
 .hawa-station-marker__label {
   font: 600 12px/1 var(--font-sans);
   color: var(--color-ink);
-  background: rgb(255 255 255 / 0.92);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   padding: 2px 5px;
   border-radius: 4px;
   box-shadow: 0 1px 2px rgb(16 27 51 / 0.2);
@@ -109,7 +193,7 @@
 .hawa-model-marker {
   font: 600 11px/1 var(--font-sans);
   color: var(--color-primary-strong);
-  background: rgb(238 243 255 / 0.95);
+  background: color-mix(in srgb, var(--color-primary-soft) 95%, transparent);
   border: 1.5px dashed var(--color-primary);
   border-radius: 999px;
   padding: 3px 6px;
