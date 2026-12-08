@@ -1,17 +1,20 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { DeveloperLinks } from "@/components/layout/developer-links";
 import { Logo } from "@/components/layout/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { siteConfig } from "@/config/site";
 
-const sectionLinks = [
+/** `wideOnly` links are hidden below 1024 px so the row fits on one line on tablets. */
+const sectionLinks: { href: string; label: string; wideOnly?: boolean }[] = [
   { href: "/#modules", label: "What it does" },
   { href: "/map", label: "Map" },
   { href: "/demo", label: "Guided demo" },
-  { href: "/#data-integrity", label: "Data integrity" },
-  { href: "/#principles", label: "Principles" },
+  { href: "/#data-integrity", label: "Data integrity", wideOnly: true },
+  { href: "/#principles", label: "Principles", wideOnly: true },
+  { href: "/#developer", label: "Developer" },
 ];
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
@@ -23,10 +26,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Sections" className="hidden md:block">
             <ul className="flex items-center gap-1">
               {sectionLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.href} className={link.wideOnly ? "hidden lg:block" : undefined}>
                   <Link
                     href={link.href}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    className="rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-slate-300 hover:bg-white/10 hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -59,6 +62,21 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             submitted in {siteConfig.name} are not official complaints to
             any authority.
           </p>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col gap-3 border-t border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-400">
+              Designed and built by{" "}
+              <Link
+                href="/#developer"
+                className="font-medium text-slate-200 underline-offset-4 hover:text-white hover:underline"
+              >
+                {siteConfig.developer.name}
+              </Link>
+              , {siteConfig.developer.location}
+            </p>
+            <DeveloperLinks compact className="-ml-2 sm:-mr-2 sm:ml-0" />
+          </div>
         </div>
       </footer>
     </div>

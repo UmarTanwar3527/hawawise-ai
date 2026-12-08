@@ -45,6 +45,29 @@ test("landing call to action opens the dashboard", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Air dashboard" })).toBeVisible();
 });
 
+test("landing introduces the developer with profile links", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#developer");
+  await expect(section.getByRole("heading", { level: 2, name: "Built in Jaipur, for Jaipur" })).toBeVisible();
+  await expect(section.getByRole("heading", { level: 3, name: "Umar Tanwar" })).toBeVisible();
+  await expect(section.getByRole("img", { name: "Portrait of Umar Tanwar" })).toBeVisible();
+
+  const links = [
+    [/Umar Tanwar's portfolio/, "https://umar-tanwar.vercel.app/"],
+    [/Umar Tanwar on GitHub/, "https://github.com/UmarTanwar3527"],
+    [/Umar Tanwar on LinkedIn/, "https://www.linkedin.com/in/umartanwar/"],
+    [/source code on GitHub/, "https://github.com/UmarTanwar3527/hawawise-ai"],
+  ] as const;
+  for (const [name, href] of links) {
+    const link = section.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Umar Tanwar", exact: true })).toHaveAttribute("href", "/#developer");
+});
+
 test.describe("dashboard", () => {
   test("labels provenance and discloses the calculated AQI", async ({ page }) => {
     await page.goto("/dashboard?location=mansarovar");

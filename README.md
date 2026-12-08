@@ -2,7 +2,7 @@
 
 **Understand the air. Predict exposure. Take action.** Evidence-grounded AI for city air quality, piloting in **Jaipur, Rajasthan**.
 
-**Live app:** https://hawa-ai.vercel.app · **Guided demo:** https://hawa-ai.vercel.app/demo
+**Live app:** https://hawa-ai.vercel.app · **Guided demo:** https://hawa-ai.vercel.app/demo · **Developer:** [Umar Tanwar](#developer)
 
 ![Hawa AI dashboard: live station AQI with source, time and provenance labels](docs/screenshots/dashboard.png)
 
@@ -116,6 +116,14 @@ See [.env.example](.env.example). Only `NEXT_PUBLIC_*` values reach the browser.
 1. Import the GitHub repository in Vercel.
 2. Add the environment variables from `.env.example` for each environment. Set `NEXT_PUBLIC_APP_URL` to the deployment URL.
 3. Use `/api/health` for uptime monitoring.
+
+## Developer
+
+Designed, built and deployed by **Umar Tanwar**, a full stack developer based in Jaipur.
+
+- Portfolio: https://umar-tanwar.vercel.app/
+- GitHub: https://github.com/UmarTanwar3527
+- LinkedIn: https://www.linkedin.com/in/umartanwar/
 
 ## Disclaimer
 

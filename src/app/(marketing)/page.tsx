@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { DeveloperLinks } from "@/components/layout/developer-links";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon, type IconName } from "@/components/ui/icon";
@@ -117,6 +119,17 @@ const dataSources: { name: string; role: string }[] = [
     role: "Basemap for the pollution map and the report location picker.",
   },
 ];
+
+/** What the developer built, layer by layer. */
+const developerScope: string[] = [
+  "Hourly ingestion and CPCB AQI calculation",
+  "Supabase Postgres, PostGIS and row-level security",
+  "Gemini tools with server-side grounding checks",
+  "Health-advice rules engine from official guidance",
+  "Interface, map and WebGL air scene",
+];
+
+const developerStack = ["Next.js 16", "React 19", "TypeScript", "Supabase", "PostGIS", "Gemini API", "three.js", "Vercel"];
 
 export default function LandingPage() {
   return (
@@ -275,7 +288,86 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <MeetTheDeveloper />
     </>
+  );
+}
+
+function MeetTheDeveloper() {
+  const { developer } = siteConfig;
+  return (
+    <section id="developer" aria-labelledby="developer-heading" className="scroll-mt-20 border-t border-white/10">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <div>
+          <p className="text-xs font-medium tracking-[0.18em] text-slate-400 uppercase">Meet the developer</p>
+          <h2 id="developer-heading" className="mt-3 text-3xl font-semibold tracking-tight text-white">
+            Built in {siteConfig.pilotCity.name}, for {siteConfig.pilotCity.name}
+          </h2>
+          <p className="mt-3 text-base leading-7 text-slate-300">
+            {siteConfig.name} is designed, built and deployed by {developer.name}, a{" "}
+            {developer.role.toLowerCase()} based in {siteConfig.pilotCity.name}, the city this pilot covers.
+          </p>
+          <a
+            href={siteConfig.repositoryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-blue-300 underline-offset-4 hover:underline"
+          >
+            <Icon name="code" size={16} />
+            Read the source code on GitHub
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+
+        <article
+          aria-labelledby="developer-name"
+          className="rounded-2xl border border-white/10 bg-night-raised p-6 sm:p-8"
+        >
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <Image
+              src={developer.photo}
+              alt={`Portrait of ${developer.name}`}
+              width={112}
+              height={112}
+              className="size-24 rounded-full object-cover ring-1 ring-white/15 sm:size-28"
+            />
+            <div>
+              <h3 id="developer-name" className="text-2xl font-semibold tracking-tight text-white">
+                {developer.name}
+              </h3>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-400">
+                {developer.role}
+                <span aria-hidden="true">·</span>
+                <Icon name="pin" size={14} className="text-slate-400" />
+                {developer.location}
+              </p>
+            </div>
+          </div>
+
+          <h4 className="mt-8 text-sm font-semibold text-white">Built end to end</h4>
+          <ul className="mt-3 grid gap-2 text-sm leading-6 text-slate-300 sm:grid-cols-2">
+            {developerScope.map((item) => (
+              <li key={item} className="flex gap-2">
+                <Icon name="check" size={16} className="mt-1 shrink-0 text-blue-300" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <h4 className="mt-6 text-sm font-semibold text-white">Stack</h4>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {developerStack.map((item) => (
+              <li key={item}>
+                <Badge tone="inverse">{item}</Badge>
+              </li>
+            ))}
+          </ul>
+
+          <DeveloperLinks className="mt-8 border-t border-white/10 pt-6" />
+        </article>
+      </div>
+    </section>
   );
 }
 

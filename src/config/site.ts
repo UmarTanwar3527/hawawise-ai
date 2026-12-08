@@ -15,6 +15,19 @@ export const siteConfig = {
     /** Approximate city-centre coordinates used as the default location. */
     centre: { latitude: 26.9124, longitude: 75.7873 },
   },
+  repositoryUrl: "https://github.com/UmarTanwar3527/hawawise-ai",
+  /** The developer who designed and built Hawa AI. Public profile links only. */
+  developer: {
+    name: "Umar Tanwar",
+    role: "Full stack developer",
+    location: "Jaipur, India",
+    photo: "/images/umar-tanwar.jpg",
+    links: {
+      portfolio: "https://umar-tanwar.vercel.app/",
+      github: "https://github.com/UmarTanwar3527",
+      linkedin: "https://www.linkedin.com/in/umartanwar/",
+    },
+  },
 } as const;
 
 export function formatCoordinates(latitude: number, longitude: number): string {

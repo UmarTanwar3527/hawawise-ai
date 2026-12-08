@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
@@ -9,15 +10,27 @@ import { siteConfig } from "@/config/site";
 import { Logo } from "./logo";
 import { SidebarNav } from "./sidebar-nav";
 
-function SidebarFooter() {
+function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-      <p className="flex items-center gap-2 text-xs font-semibold text-white">
-        <Icon name="pin" size={14} className="text-blue-300" />
-        {siteConfig.pilotCity.name} pilot
-      </p>
-      <p className="mt-1.5 text-xs leading-5 text-slate-300">
-        Station data from CPCB/RSPCB monitors via OpenAQ. Model data from Open-Meteo.
+    <div className="flex flex-col gap-3">
+      <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+        <p className="flex items-center gap-2 text-xs font-semibold text-white">
+          <Icon name="pin" size={14} className="text-blue-300" />
+          {siteConfig.pilotCity.name} pilot
+        </p>
+        <p className="mt-1.5 text-xs leading-5 text-slate-300">
+          Station data from CPCB/RSPCB monitors via OpenAQ. Model data from Open-Meteo.
+        </p>
+      </div>
+      <p className="px-3 text-xs text-slate-400">
+        Built by{" "}
+        <Link
+          href="/#developer"
+          onClick={onNavigate}
+          className="font-medium text-slate-200 underline-offset-4 hover:text-white hover:underline"
+        >
+          {siteConfig.developer.name}
+        </Link>
       </p>
     </div>
   );
@@ -68,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <SidebarNav onNavigate={closeDrawer} />
-          <SidebarFooter />
+          <SidebarFooter onNavigate={closeDrawer} />
         </div>
       </dialog>
 

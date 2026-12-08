@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.developer.name, url: siteConfig.developer.links.portfolio }],
+  creator: siteConfig.developer.name,
 };
 
 export const viewport: Viewport = {
